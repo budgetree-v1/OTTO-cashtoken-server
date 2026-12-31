@@ -22,7 +22,7 @@ export class MailService {
       await this.mailerService.sendMail({
         to,
         from: process.env.MAIL_USER,
-        subject: 'Your Budgetree Cash Token login code',
+        subject: 'Your OttoClick Cash Token login code',
         text: `${otp} is your login code. It works once and expires in 5 minutes. Do not share it with anyone.`,
         html: `<p>Your login code is <strong>${otp}</strong>.</p><p>It works once and expires in 5 minutes. Do not share it with anyone.</p>`,
       });
