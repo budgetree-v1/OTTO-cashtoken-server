@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { USER_MODEL, UserDocument } from './entitiy/user.entity';
-import { Connection, Model, Types } from 'mongoose';
+import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { CustomConflictHttpException } from 'src/core/exceptions/conflicts.exception';
 import { WALLET_MODEL, WalletDocument } from '../wallet/entity/wallet.entity';
 import { UserQueryDTO } from './dto/user-query.dto';
@@ -132,7 +132,11 @@ export class UserService implements OnModuleInit {
     return mobile;
   }
 
-  async register(input: any) {
+  /** `afterCreate` runs in the same transaction: if it fails, no user is saved. */
+  async register(
+    input: any,
+    afterCreate?: (user: UserDocument, session: ClientSession) => Promise<void>,
+  ) {
     const user = {
       ...input,
       email: normalizeEmail(input.email),
@@ -147,6 +151,7 @@ export class UserService implements OnModuleInit {
         // Step 1: Create user with session
         createdUser = await this.userModel.create([user], { session });
         createdUser = createdUser[0]; // create returns an array
+        await afterCreate?.(createdUser, session);
       });
       return createdUser;
     } catch (error) {

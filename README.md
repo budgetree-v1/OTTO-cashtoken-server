@@ -45,6 +45,23 @@ $ yarn run start:dev
 $ yarn run start:prod
 ```
 
+## Create an admin account
+
+Creates an admin and adds ₹10 to the wallet. The app has one wallet, shared by
+all accounts: it is credited if it exists, and created if it doesn't.
+
+```bash
+# uses .development.env; asks for the name, email, mobile and password
+$ yarn create-admin
+
+# uses .production.env; run `yarn build` first
+$ yarn create-admin:prod
+
+# details can also be given as options; the password is always asked for,
+# unless the ADMIN_PASSWORD environment variable is set
+$ yarn create-admin --name "Asha Rao" --email asha@example.com --phone 9876543210
+```
+
 ## Run tests
 
 ```bash
