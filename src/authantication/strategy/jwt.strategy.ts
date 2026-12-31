@@ -17,6 +17,13 @@ const extractJwtFromCookie: JwtFromRequestFunction = (req: any) => {
   return null;
 };
 
+// Portals without a token send "Bearer undefined" or "Bearer null": those are
+// not tokens, so the cookie is used instead.
+const extractJwtFromHeader: JwtFromRequestFunction = (req: any) => {
+  const token = ExtractJwt.fromAuthHeaderAsBearerToken()(req);
+  return token?.split('.').length === 3 ? token : null;
+};
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(
@@ -25,8 +32,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
+        // The token first: the browser may still send the cookie of an earlier
+        // login, and the request would then run as that other account.
+        extractJwtFromHeader,
         extractJwtFromCookie,
-        ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       secretOrKey: process.env.JWT_SECRET,
       algorithms: ['HS256'],
