@@ -156,6 +156,13 @@ it('only the listed routes work without signing in', () => {
   expect(open.sort()).toEqual([...PUBLIC].sort());
 });
 
+it('the role check lets public routes through without a user', () => {
+  const blocked = routes.filter(
+    (r) => !r.needsLogin && r.checksRole && !r.allows(undefined),
+  );
+  expect(blocked.map((r) => r.name)).toEqual([]);
+});
+
 it('every signed-in route checks the role', () => {
   const unchecked = routes.filter((r) => r.needsLogin && !r.checksRole);
   expect(unchecked.map((r) => r.name)).toEqual([]);
